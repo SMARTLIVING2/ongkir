@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Ongkir</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center px-4">
+  <div class="w-full max-w-md bg-white p-6 rounded-2xl shadow-md">
+    <h1 class="text-2xl font-bold text-center mb-6 text-blue-700">Kalkulator Ongkir</h1>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium">Berat Barang (kg):</label>
+        <input type="number" id="berat" class="w-full mt-1 p-2 border rounded" placeholder="Contoh: 2" />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium">Kota Tujuan:</label>
+        <select id="kota" class="w-full mt-1 p-2 border rounded">
+          <option value="10">Surabaya (10 km)</option>
+          <option value="25">Malang (25 km)</option>
+          <option value="50">Yogyakarta (50 km)</option>
+          <option value="100">Jakarta (100 km)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium">Biaya Tambahan (opsional):</label>
+        <input type="number" id="tambahan" class="w-full mt-1 p-2 border rounded" placeholder="Contoh: 2000" />
+      </div>
+
+      <button onclick="hitungOngkir()" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">
+        Hitung Ongkir
+      </button>
+    </div>
+
+    <div id="hasil" class="text-lg font-semibold text-center mt-6 text-green-700"></div>
+
+    <div class="mt-6">
+      <h2 class="text-lg font-bold mb-2 text-gray-800">Riwayat Transaksi</h2>
+      <ul id="riwayat" class="space-y-2 text-sm text-gray-700"></ul>
+    </div>
+  </div>
+
+  <script>
+    function hitungOngkir() {
+      const tarifDasar = 5000;
+      const tarifPerKg = 3000;
+      const tarifPerKm = 100;
+
+      const berat = parseFloat(document.getElementById("berat").value) || 0;
+      const jarak = parseFloat(document.getElementById("kota").value) || 0;
+      const tambahan = parseFloat(document.getElementById("tambahan").value) || 0;
+
+      const total = tarifDasar + (berat * tarifPerKg) + (jarak * tarifPerKm) + tambahan;
+
+      const kotaText = document.getElementById("kota").options[document.getElementById("kota").selectedIndex].text;
+      document.getElementById("hasil").innerText = `Total Ongkir: Rp${total.toLocaleString()}`;
+
+      simpanTransaksi({
+        berat,
+        kota: kotaText,
+        total
+      });
+
+      tampilkanRiwayat();
+    }
+
+    function simpanTransaksi(data) {
+      let histori = JSON.parse(localStorage.getItem("ongkirHistori")) || [];
+      histori.unshift(data);
+      if (histori.length > 10) histori.pop();
+      localStorage.setItem("ongkirHistori", JSON.stringify(histori));
+    }
+
+    function tampilkanRiwayat() {
+      const riwayat = JSON.parse(localStorage.getItem("ongkirHistori")) || [];
+      const listEl = document.getElementById("riwayat");
+      listEl.innerHTML = "";
+
+      riwayat.forEach((item, index) => {
+        const li =
